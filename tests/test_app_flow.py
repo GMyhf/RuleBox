@@ -87,7 +87,7 @@ def test_official_category_flow(tmp_path):
     app.official_index = 5
     assert _handle_official(app, pygame.K_RETURN)
     assert app.select_mode == "chapter5"
-    assert [entry.display_name for entry in app.select_entries] == ["5-1", "5-2"]
+    assert [entry.display_name for entry in app.select_entries] == ["5-1", "5-2", "5-3"]
 
 
 def test_win_then_next_level(tmp_path):
