@@ -113,6 +113,7 @@ def apply_teleports(
             if not any(other is entity for other in world.entities_at(*site)):
                 continue
             dest = sites[1 - index]
+            world.set_last_pos(entity, site[0], site[1])
             world.remove(site[0], site[1], entity)
             world.add(dest[0], dest[1], entity)
             break
@@ -140,12 +141,23 @@ def spawn_destroyed(
     world: World,
     destroyed: list[tuple[int, int, Entity]],
     spawns: dict[str, str],
+    props: dict[str, set[str]] | None = None,
 ) -> None:
-    """「A 有 B」：A 被接触消灭后，在死亡格生成 B。"""
+    """「A 有 B」：A 被接触消灭后，在死亡格生成 B。
+
+    WEAK 被停/你撞掉时，如果记录了移动前的位置，就回到原格生成，
+    避免和仍然留在死亡格的停物件重叠。
+    """
     for row, col, entity in destroyed:
         target = spawns.get("word" if entity.is_word else entity.id)
-        if target:
-            world.add(row, col, make_object(target))
+        if not target:
+            continue
+        spawn_row, spawn_col = row, col
+        if props is not None and has_prop(entity, props, "WEAK"):
+            last = world.get_last_pos(entity)
+            if last is not None:
+                spawn_row, spawn_col = last
+        world.add(spawn_row, spawn_col, make_object(target))
 
 
 def _cancel_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, int, Entity]]:

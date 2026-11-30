@@ -80,7 +80,7 @@ def try_move(world: World, dr: int, dc: int) -> MoveResult:
     apply_teleports(world, props, auto_trail)
 
     destroyed = apply_contacts(world, props)
-    spawn_destroyed(world, destroyed, spawns)
+    spawn_destroyed(world, destroyed, spawns, props)
 
     # 接触结算后统一变形；变形可能制造或消灭「你」，所以之后要重新解析再判负。
     apply_transforms(world, transforms)
@@ -115,7 +115,7 @@ def try_wait(world: World) -> MoveResult:
 
     apply_teleports(world, props, trail)
     destroyed = apply_contacts(world, props)
-    spawn_destroyed(world, destroyed, spawns)
+    spawn_destroyed(world, destroyed, spawns, props)
     apply_transforms(world, transforms)
     lost = has_defeat_touch(world, props) or not you_positions(
         world, property_map(parse_rules(world))
@@ -414,6 +414,7 @@ def _pull_behind(
             return
         if not _pull_destination_clear(world, dest_row, dest_col, target, props):
             return
+        world.set_last_pos(target, behind_row, behind_col)
         world.remove(behind_row, behind_col, target)
         world.add(dest_row, dest_col, target)
         world.set_move_dir(target, dr, dc)
@@ -452,6 +453,7 @@ def _relocate(
     trail: list[Entity],
 ) -> None:
     """只移动指定实体，保留来源格和目标格里的其他实体。"""
+    world.set_last_pos(entity, row, col)
     world.remove(row, col, entity)
     world.add(target_row, target_col, entity)
     world.set_move_dir(entity, target_row - row, target_col - col)

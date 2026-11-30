@@ -45,7 +45,10 @@ class World:
         for (row, col), entities in level.stacks.items():
             self.cells[row][col].extend(entities)
         self.move_dirs: dict[int, tuple[int, int]] = {}
-        self._history: list[tuple[Grid, dict[int, tuple[int, int]]]] = []
+        self.last_positions: dict[int, tuple[int, int]] = {}
+        self._history: list[
+            tuple[Grid, dict[int, tuple[int, int]], dict[int, tuple[int, int]]]
+        ] = []
 
     # ---------- 查询与修改 ----------
 
@@ -104,19 +107,27 @@ class World:
     def get_move_dir(self, entity: Entity) -> tuple[int, int] | None:
         return self.move_dirs.get(id(entity))
 
+    def set_last_pos(self, entity: Entity, row: int, col: int) -> None:
+        """记录物件移动前的位置，供「有」死亡生成时回到原格。"""
+        self.last_positions[id(entity)] = (row, col)
+
+    def get_last_pos(self, entity: Entity) -> tuple[int, int] | None:
+        return self.last_positions.get(id(entity))
+
     def snapshot(self) -> None:
         """在一步操作之前调用，之后就能 undo 回来。"""
         self._history.append(
             (
                 [[cell[:] for cell in row] for row in self.cells],
                 dict(self.move_dirs),
+                dict(self.last_positions),
             )
         )
 
     def undo(self) -> bool:
         if not self._history:
             return False
-        self.cells, self.move_dirs = self._history.pop()
+        self.cells, self.move_dirs, self.last_positions = self._history.pop()
         return True
 
     @property

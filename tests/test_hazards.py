@@ -293,6 +293,29 @@ def test_weak_property_alone_does_not_die():
     assert ids_at(world, 4, 2) == ["rock"]
 
 
+def test_weak_spawn_returns_to_previous_cell():
+    words = [
+        (0, 0, "人"),
+        (0, 1, "是"),
+        (0, 2, "你"),
+        (0, 3, "和"),
+        (0, 4, "弱"),
+        (1, 0, "人"),
+        (1, 1, "有"),
+        (1, 2, "箱"),
+        (2, 0, "墙"),
+        (2, 1, "是"),
+        (2, 2, "停"),
+    ]
+    world = make_world(words=words, objects=[(4, 1, "baba"), (4, 2, "wall")])
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and result.lost
+    assert ids_at(world, 4, 1) == ["box"]
+    assert ids_at(world, 4, 2) == ["wall"]
+
+
 def test_game_tracks_defeat_and_reset_clears_it():
     game = Game(make_level(words=DEFEAT_RULES, objects=[(4, 1, "baba"), (4, 2, "fire")]))
 
