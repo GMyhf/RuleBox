@@ -293,6 +293,32 @@ def test_weak_property_alone_does_not_die():
     assert ids_at(world, 4, 2) == ["rock"]
 
 
+def test_weak_disappears_on_background_object():
+    words = rule(0, "人", "你") + rule(1, "石", "弱")
+    world = make_world(words=words, objects=[(5, 1, "baba"), (4, 2, "rock")])
+    world.add(4, 2, make_object("wall"))
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert ids_at(world, 4, 2) == ["wall"]
+
+
+def test_weak_survives_pushable_object():
+    words = (
+        rule(0, "人", "你")
+        + rule(1, "石", "弱")
+        + rule(2, "箱", "推")
+    )
+    world = make_world(words=words, objects=[(5, 1, "baba"), (4, 2, "rock")])
+    world.add(4, 2, make_object("box"))
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert set(ids_at(world, 4, 2)) == {"rock", "box"}
+
+
 def test_weak_spawn_returns_to_previous_cell():
     words = [
         (0, 0, "人"),

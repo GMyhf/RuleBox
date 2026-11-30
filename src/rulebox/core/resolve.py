@@ -237,7 +237,7 @@ def _melt_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, i
 
 
 def _weak_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, int, Entity]]:
-    """WEAK 与同层的 STOP 或 YOU 同格时消失；自身不算接触。"""
+    """WEAK 碰到同层任何不可推的东西就消失；可推物件不算接触。"""
     victims: list[tuple[int, int, Entity]] = []
     seen: set[int] = set()
     for row, col in _cells(world):
@@ -248,7 +248,7 @@ def _weak_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, i
             if not any(
                 other is not weak
                 and same_layer(weak, other, props)
-                and (has_prop(other, props, "STOP") or has_prop(other, props, "YOU"))
+                and not _is_pushable(other, props)
                 for other in cell
             ):
                 continue
@@ -256,6 +256,10 @@ def _weak_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, i
                 seen.add(id(weak))
                 victims.append((row, col, weak))
     return victims
+
+
+def _is_pushable(entity: Entity, props: dict[str, set[str]]) -> bool:
+    return entity.is_word or has_prop(entity, props, "PUSH")
 
 
 def _cells(world: World) -> list[tuple[int, int]]:
