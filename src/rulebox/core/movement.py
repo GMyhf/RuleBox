@@ -83,7 +83,7 @@ def try_move(world: World, dr: int, dc: int) -> MoveResult:
 
     # 接触结算后统一变形；变形可能制造或消灭「你」，所以之后要重新解析再判负。
     apply_transforms(world, transforms)
-    lost = not you_positions(world, property_map(parse_rules(world)))
+    lost = _lost_without_you(world)
     if not moved_any and not auto_moved:
         world.undo()
         return MoveResult(False)
@@ -114,8 +114,16 @@ def try_wait(world: World) -> MoveResult:
     destroyed = apply_contacts(world, props)
     spawn_destroyed(world, destroyed, spawns, props)
     apply_transforms(world, transforms)
-    lost = not you_positions(world, property_map(parse_rules(world)))
+    lost = _lost_without_you(world)
     return MoveResult(True, lost=lost)
+
+
+def _lost_without_you(world: World) -> bool:
+    """没有「你」时，只要场上还有「移」物件就允许继续等待，暂不判负。"""
+    current_props = property_map(parse_rules(world))
+    if you_positions(world, current_props):
+        return False
+    return not _capture_auto(world, current_props)
 
 
 def _capture_auto(

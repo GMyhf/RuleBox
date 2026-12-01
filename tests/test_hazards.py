@@ -5,7 +5,7 @@ import pygame
 from rulebox.core.entities import make_object, make_word
 from rulebox.core.game import Game
 from rulebox.core.level import Level
-from rulebox.core.movement import try_move
+from rulebox.core.movement import try_move, try_wait
 from rulebox.core.world import World
 from rulebox.ui.app import _handle_key
 
@@ -405,6 +405,38 @@ def test_weak_spawn_returns_to_previous_cell():
     assert result.moved and result.lost
     assert ids_at(world, 4, 1) == ["box"]
     assert ids_at(world, 4, 2) == ["wall"]
+
+
+def test_no_you_but_move_object_delays_loss():
+    words = (
+        DEFEAT_RULES
+        + rule(3, "石", "移")
+    )
+    world = make_world(
+        words=words,
+        objects=[(4, 1, "baba"), (4, 2, "fire"), (4, 4, "rock")],
+    )
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert ids_at(world, 4, 2) == ["fire"]
+    assert ids_at(world, 4, 5) == ["rock"]
+
+    wait = try_wait(world)
+    assert wait.moved and not wait.lost
+    assert ids_at(world, 4, 6) == ["rock"]
+
+
+def test_wait_can_continue_without_you_when_move_exists():
+    world = make_world(words=rule(0, "石", "移"), objects=[(4, 2, "rock")])
+    rock = world.get(4, 2)
+    world.set_move_dir(rock, 0, 1)
+
+    result = try_wait(world)
+
+    assert result.moved and not result.lost
+    assert ids_at(world, 4, 3) == ["rock"]
 
 
 def test_game_tracks_defeat_and_reset_clears_it():
