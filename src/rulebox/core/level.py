@@ -182,4 +182,11 @@ def _cell_at(
         raise LevelFormatError(
             f"符号 {symbol!r} 没有在 legend 中定义（第 {col + 1} 列）", line_no, source
         )
-    return legend[symbol]
+    entity = legend[symbol]
+    if entity is None:
+        return None
+    # 每个格子必须有自己的 Entity 实例；否则同一种物件/词块会共享
+    # id(entity)，移动方向、删除和「移」的查找都会互相干扰。
+    if entity.kind == "word":
+        return make_word(entity.text)
+    return make_object(entity.id)

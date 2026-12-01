@@ -3,6 +3,8 @@ from pathlib import Path
 import pytest
 
 from rulebox.core.level import LevelFormatError, load_level, parse_level
+from rulebox.core.movement import try_wait
+from rulebox.core.world import World
 
 LEVEL = Path(__file__).resolve().parents[1] / "content" / "levels" / "01-first-step.txt"
 LEVEL3 = Path(__file__).resolve().parents[1] / "content" / "levels" / "03-blocked-road.txt"
@@ -24,6 +26,44 @@ def test_word_entity():
     assert person.is_word and person.text == "人"
     assert level.entity_at(3, 8).text == "是"
     assert level.entity_at(3, 9).text == "你"
+
+
+def test_same_object_symbol_creates_distinct_entities():
+    text = (
+        "name multi dog\n"
+        "size 10 8\n"
+        "legend\n"
+        "  . empty\n"
+        "  @ baba\n"
+        "  d dog\n"
+        "  1 word 人\n"
+        "  2 word 是\n"
+        "  3 word 你\n"
+        "  4 word 狗\n"
+        "  5 word 是\n"
+        "  6 word 移\n"
+        "grid\n"
+        "  ..........\n"
+        "  ..........\n"
+        "  ...123....\n"
+        "  ...426....\n"
+        "  ..........\n"
+        "  .d........\n"
+        "  .d........\n"
+        "  ......@...\n"
+    )
+    level = parse_level(text)
+    first = level.entity_at(5, 1)
+    second = level.entity_at(6, 1)
+    assert first is not None and second is not None
+    assert first is not second
+
+    world = World(level)
+    result = try_wait(world)
+
+    assert result.moved and not result.lost
+    assert world.get(5, 2).id == "dog"
+    assert world.get(6, 2).id == "dog"
 
 
 def test_unknown_symbol():
