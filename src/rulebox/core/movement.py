@@ -153,7 +153,11 @@ def _move_auto(
 ) -> bool:
     """让「移」物件按记录方向走一步；不会触发胜利，撞边/停时反向。"""
     moved = False
-    for entity, (dr, dc) in actors:
+    ordered = sorted(
+        actors,
+        key=lambda item: _auto_sort_key(world, item[0], item[1]),
+    )
+    for entity, (dr, dc) in ordered:
         if any(candidate is entity for candidate in trail):
             continue
         if skip and any(candidate is entity for candidate in skip):
@@ -202,6 +206,26 @@ def _move_auto(
             _pull_behind(world, row, col, -dr, -dc, entity, props, trail)
         moved = moved or reverse.moved
     return moved
+
+
+def _auto_sort_key(
+    world: World, entity: Entity, direction: tuple[int, int]
+) -> tuple[int, int, int]:
+    """同方向的移物件从队首开始处理，避免前面的挡住后面的。"""
+    locations = world.find(lambda candidate: candidate is entity)
+    if not locations:
+        return (0, 0, 0)
+    row, col = locations[0][0], locations[0][1]
+    dr, dc = direction
+    if dr < 0:
+        primary = row
+    elif dr > 0:
+        primary = -row
+    elif dc < 0:
+        primary = col
+    else:
+        primary = -col
+    return (primary, row, col)
 
 
 def _auto_should_bounce(

@@ -768,6 +768,24 @@ def test_multiple_pushables_in_one_cell_move_together():
     assert world.get(4, 2).id == "baba"
 
 
+def test_multiple_move_objects_in_a_line_all_move():
+    world = make_world(
+        words=[
+            (0, 0, "石"),
+            (0, 1, "是"),
+            (0, 2, "移"),
+        ],
+        objects=[(3, 2, "rock"), (4, 2, "rock"), (5, 2, "rock")],
+    )
+
+    result = try_move(world, 1, 0)
+
+    assert result.moved and not result.lost
+    assert [entity.id for entity in world.entities_at(4, 2)] == ["rock"]
+    assert [entity.id for entity in world.entities_at(5, 2)] == ["rock"]
+    assert [entity.id for entity in world.entities_at(6, 2)] == ["rock"]
+
+
 def test_move_object_initial_direction_uses_key():
     rules = [
         (0, 0, "人"),
