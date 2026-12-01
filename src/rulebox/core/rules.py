@@ -28,13 +28,14 @@ class Rule:
     props: frozenset[str] = frozenset()  # 属性 id，如 {"STOP"}
     transform: str | None = None  # 变形目标物件 id
     negated: frozenset[str] = frozenset()
-    spawn: str | None = None  # 「A 有 B」：A 被消灭时原地生成 B
+    spawn: tuple[str, ...] = ()  # 「A 有 B 和 C」：A 被消灭时原地生成 B、C
 
     def display(self) -> str:
         """给规则面板显示用，例如「墙 是 停」。"""
         left = " 和 ".join(OBJECT_TO_NOUN[n] for n in sorted(self.nouns))
         if self.spawn:
-            return f"{left} 有 {OBJECT_TO_NOUN[self.spawn]}"
+            right = " 和 ".join(OBJECT_TO_NOUN[target] for target in self.spawn)
+            return f"{left} 有 {right}"
         if self.transform:
             right = OBJECT_TO_NOUN[self.transform]
             if self.props:
@@ -74,12 +75,24 @@ def parse_sentence(tokens: list[str]) -> Rule | None:
         return None
 
     if connector == "有":
-        if i != len(tokens) - 1 or tokens[i] not in NOUN_WORDS:
+        targets: list[str] = []
+        while i < len(tokens):
+            if tokens[i] not in NOUN_WORDS:
+                return None
+            target = NOUN_TO_OBJECT[tokens[i]]
+            if target == "word":
+                return None
+            targets.append(target)
+            i += 1
+            if i < len(tokens):
+                if tokens[i] != "和":
+                    return None
+                i += 1
+                if i >= len(tokens):
+                    return None
+        if not targets:
             return None
-        target = NOUN_TO_OBJECT[tokens[i]]
-        if target == "word":
-            return None
-        return Rule(frozenset(nouns), spawn=target)
+        return Rule(frozenset(nouns), spawn=tuple(targets))
 
     negated = False
     if i < len(tokens) and tokens[i] == "不":
@@ -324,13 +337,13 @@ def transform_map(rules: list[Rule]) -> dict[str, str]:
     return mapping
 
 
-def spawn_map(rules: list[Rule]) -> dict[str, str]:
-    """「A 有 B」表：A 被消灭时原地生成 B。"""
-    mapping: dict[str, str] = {}
+def spawn_map(rules: list[Rule]) -> dict[str, list[str]]:
+    """「A 有 B 和 C」表：A 被消灭时按顺序原地生成所有目标。"""
+    mapping: dict[str, list[str]] = {}
     for rule in rules:
         if rule.spawn:
             for noun in rule.nouns:
-                mapping[noun] = rule.spawn
+                mapping.setdefault(noun, []).extend(rule.spawn)
     return mapping
 
 

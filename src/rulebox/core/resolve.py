@@ -140,24 +140,25 @@ def apply_contacts(
 def spawn_destroyed(
     world: World,
     destroyed: list[tuple[int, int, Entity]],
-    spawns: dict[str, str],
+    spawns: dict[str, list[str]],
     props: dict[str, set[str]] | None = None,
 ) -> None:
-    """「A 有 B」：A 被接触消灭后，在死亡格生成 B。
+    """「A 有 B 和 C」：A 被接触消灭后，在死亡格按顺序生成所有目标。
 
     WEAK 被停/你撞掉时，如果记录了移动前的位置，就回到原格生成，
     避免和仍然留在死亡格的停物件重叠。
     """
     for row, col, entity in destroyed:
-        target = spawns.get("word" if entity.is_word else entity.id)
-        if not target:
+        targets = spawns.get("word" if entity.is_word else entity.id, ())
+        if not targets:
             continue
         spawn_row, spawn_col = row, col
         if props is not None and has_prop(entity, props, "WEAK"):
             last = world.get_last_pos(entity)
             if last is not None:
                 spawn_row, spawn_col = last
-        world.add(spawn_row, spawn_col, make_object(target))
+        for target in targets:
+            world.add(spawn_row, spawn_col, make_object(target))
 
 
 def _cancel_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, int, Entity]]:

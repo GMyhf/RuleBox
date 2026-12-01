@@ -80,12 +80,30 @@ def test_transform():
 def test_has_sentence_spawns():
     rule = parse_sentence(["人", "有", "箱"])
     assert rule is not None
-    assert rule.spawn == "box"
+    assert rule.spawn == ("box",)
     assert rule.display() == "人 有 箱"
 
     world = make_world(words=[(1, 1, "人"), (1, 2, "有"), (1, 3, "箱")])
     rules = parse_rules(world)
-    assert spawn_map(rules) == {"baba": "box"}
+    assert spawn_map(rules) == {"baba": ["box"]}
+
+
+def test_has_multiple_spawn_targets():
+    rule = parse_sentence(["箱", "有", "钥", "和", "箱"])
+    assert rule is not None
+    assert rule.spawn == ("key", "box")
+    assert rule.display() == "箱 有 钥 和 箱"
+
+    world = make_world(
+        words=[
+            (1, 1, "箱"),
+            (1, 2, "有"),
+            (1, 3, "钥"),
+            (1, 4, "和"),
+            (1, 5, "箱"),
+        ]
+    )
+    assert spawn_map(parse_rules(world)) == {"box": ["key", "box"]}
 
 
 def test_mixed_transform_and_property_sentence():

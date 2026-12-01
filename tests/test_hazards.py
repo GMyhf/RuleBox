@@ -319,6 +319,27 @@ def test_weak_survives_pushable_object():
     assert set(ids_at(world, 4, 2)) == {"rock", "box"}
 
 
+def test_has_spawns_multiple_targets_in_same_cell():
+    words = (
+        rule(0, "人", "你")
+        + rule(1, "箱", "弱")
+        + [
+            (2, 0, "箱"),
+            (2, 1, "有"),
+            (2, 2, "钥"),
+            (2, 3, "和"),
+            (2, 4, "箱"),
+        ]
+    )
+    world = make_world(words=words, objects=[(5, 1, "baba"), (4, 2, "box")])
+    world.add(4, 2, make_object("wall"))
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert set(ids_at(world, 4, 2)) == {"wall", "key", "box"}
+
+
 def test_weak_spawn_returns_to_previous_cell():
     words = [
         (0, 0, "人"),
