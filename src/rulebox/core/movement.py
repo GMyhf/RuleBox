@@ -99,7 +99,7 @@ def try_wait(world: World) -> MoveResult:
     transforms = transform_map(rules)
     spawns = spawn_map(rules)
     ruled = ruled_nouns(rules)
-    auto_actors = _capture_auto(world, props)
+    auto_actors = _capture_auto(world, props, (0, 1))
     if not auto_actors:
         world.undo()
         return MoveResult(False)

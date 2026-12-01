@@ -440,6 +440,18 @@ def test_no_you_but_move_object_delays_loss():
     assert ids_at(world, 4, 6) == ["rock"]
 
 
+def test_wait_moves_defeat_move_object_without_direction():
+    world = make_world(
+        words=rule(0, "火", "败") + rule(1, "火", "移"),
+        objects=[(4, 2, "fire")],
+    )
+
+    result = try_wait(world)
+
+    assert result.moved and not result.lost
+    assert ids_at(world, 4, 3) == ["fire"]
+
+
 def test_wait_can_continue_without_you_when_move_exists():
     world = make_world(words=rule(0, "石", "移"), objects=[(4, 2, "rock")])
     rock = world.get(4, 2)
