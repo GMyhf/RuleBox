@@ -342,16 +342,25 @@ def _move_one(
         if not auto:
             return MoveResult(False)
 
+    # 同一格里的多个可推物件作为一个整体移动，避免一个一个推。
+    pushables = [
+        target
+        for target in targets
+        if _is_pushable(target, props)
+        and not (opener and has_prop(target, props, "SHUT"))
+    ]
+    if len(pushables) > 1:
+        if not _push_group(
+            world, pushables, dr, dc, props, ruled, trail
+        ):
+            return MoveResult(False)
+        _relocate(world, row, col, target_row, target_col, entity, trail)
+        if can_win:
+            _pull_behind(world, row, col, dr, dc, entity, props, trail)
+        return MoveResult(True)
+
     # 带 OPEN 的移动方碰到 SHUT 时应抵消门，而不是把可推的门推走。
-    pushable = next(
-        (
-            target
-            for target in targets
-            if _is_pushable(target, props)
-            and not (opener and has_prop(target, props, "SHUT"))
-        ),
-        None,
-    )
+    pushable = pushables[0] if pushables else None
     if pushable is not None:
         pushed = _move_one(
             world, target_row, target_col, dr, dc, props, ruled, trail, can_win=False
@@ -382,6 +391,52 @@ def _move_one(
     if can_win:
         _pull_behind(world, row, col, dr, dc, entity, props, trail)
     return MoveResult(True)
+
+
+def _push_group(
+    world: World,
+    entities: list[Entity],
+    dr: int,
+    dc: int,
+    props: dict[str, set[str]],
+    ruled: set[str],
+    trail: list[Entity],
+) -> bool:
+    """把同一格里的多个可推物件一起推一格；先处理前方同格推链。"""
+    if not entities:
+        return True
+    locations = world.find(lambda candidate: candidate is entities[0])
+    if len(locations) != 1:
+        return False
+    source_row, source_col = locations[0][0], locations[0][1]
+    target_row, target_col = source_row + dr, source_col + dc
+    if not world.in_bounds(target_row, target_col):
+        return False
+
+    ahead = _related_targets(world, entities[0], target_row, target_col, props)
+    ahead_pushables = [target for target in ahead if _is_pushable(target, props)]
+    if ahead_pushables and not _push_group(
+        world, ahead_pushables, dr, dc, props, ruled, trail
+    ):
+        return False
+
+    for target in _related_targets(world, entities[0], target_row, target_col, props):
+        if _is_pushable(target, props):
+            continue
+        if has_prop(target, props, "YOU"):
+            return False
+        if is_obstacle(
+            target, props, opener=False, ruled=ruled, mover=entities[0]
+        ):
+            return False
+
+    for entity in entities:
+        world.set_last_pos(entity, source_row, source_col)
+        world.remove(source_row, source_col, entity)
+        world.add(target_row, target_col, entity)
+        world.set_move_dir(entity, dr, dc)
+        trail.append(entity)
+    return True
 
 
 def _pull_behind(

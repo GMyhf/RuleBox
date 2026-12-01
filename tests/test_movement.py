@@ -747,6 +747,27 @@ def test_move_object_pulls_chain():
     ]
 
 
+def test_multiple_pushables_in_one_cell_move_together():
+    world = make_world(
+        words=[
+            (0, 0, "人"),
+            (0, 1, "是"),
+            (0, 2, "你"),
+            (1, 0, "箱"),
+            (1, 1, "是"),
+            (1, 2, "推"),
+        ],
+        objects=[(4, 1, "baba"), (4, 2, "box")],
+    )
+    world.add(4, 2, make_object("box"))
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert [entity.id for entity in world.entities_at(4, 3)] == ["box", "box"]
+    assert world.get(4, 2).id == "baba"
+
+
 def test_move_object_initial_direction_uses_key():
     rules = [
         (0, 0, "人"),
