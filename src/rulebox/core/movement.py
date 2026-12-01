@@ -168,6 +168,21 @@ def _move_auto(
         row, col = locations[0][0], locations[0][1]
         if not any(candidate is entity for candidate in world.entities_at(row, col)):
             continue
+        group = [
+            other
+            for other, (other_dr, other_dc) in ordered
+            if (other_dr, other_dc) == (dr, dc)
+            and not any(candidate is other for candidate in trail)
+            and not (skip and any(candidate is other for candidate in skip))
+            and (other_locations := world.find(lambda candidate: candidate is other))
+            and len(other_locations) == 1
+            and other_locations[0][0] == row
+            and other_locations[0][1] == col
+        ]
+        if len(group) > 1:
+            if _push_group(world, group, dr, dc, props, ruled, trail):
+                moved = True
+            continue
         result = _move_one(
             world,
             row,
