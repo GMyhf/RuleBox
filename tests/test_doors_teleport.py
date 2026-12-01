@@ -115,6 +115,25 @@ def test_open_you_cancels_pushable_shut():
     assert ids_at(world, 4, 3) == []
 
 
+def test_multiple_stacked_open_objects_can_open_shut():
+    words = (
+        rule(0, "人", "你")
+        + rule(1, "钥", "开")
+        + rule(2, "钥", "推")
+        + rule(3, "门", "关")
+    )
+    world = make_world(
+        words=words,
+        objects=[(4, 1, "baba"), (4, 2, "key"), (4, 2, "key"), (4, 3, "door")],
+    )
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert world.get(4, 2).id == "baba"
+    assert ids_at(world, 4, 3) == []
+
+
 def test_word_does_not_open_shut():
     words = DOOR_RULES + [(4, 2, "墙")]
     world = make_world(words=words, objects=[(4, 1, "baba"), (4, 3, "door")])

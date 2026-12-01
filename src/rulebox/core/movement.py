@@ -412,6 +412,7 @@ def _push_group(
     target_row, target_col = source_row + dr, source_col + dc
     if not world.in_bounds(target_row, target_col):
         return False
+    group_opener = any(has_prop(entity, props, "OPEN") for entity in entities)
 
     ahead = _related_targets(world, entities[0], target_row, target_col, props)
     ahead_pushables = [target for target in ahead if _is_pushable(target, props)]
@@ -426,7 +427,11 @@ def _push_group(
         if has_prop(target, props, "YOU"):
             return False
         if is_obstacle(
-            target, props, opener=False, ruled=ruled, mover=entities[0]
+            target,
+            props,
+            opener=group_opener,
+            ruled=ruled,
+            mover=entities[0],
         ):
             return False
 
