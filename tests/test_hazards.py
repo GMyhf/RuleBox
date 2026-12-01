@@ -407,6 +407,18 @@ def test_weak_spawn_returns_to_previous_cell():
     assert ids_at(world, 4, 2) == ["wall"]
 
 
+def test_defeat_move_object_can_move_by_key_without_you():
+    world = make_world(
+        words=rule(0, "火", "败") + rule(1, "火", "移"),
+        objects=[(4, 2, "fire")],
+    )
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert ids_at(world, 4, 3) == ["fire"]
+
+
 def test_no_you_but_move_object_delays_loss():
     words = (
         DEFEAT_RULES

@@ -45,13 +45,13 @@ def try_move(world: World, dr: int, dc: int) -> MoveResult:
     spawns = spawn_map(rules)
     ruled = ruled_nouns(rules)
     movers = you_positions(world, props)
-    if not movers:
+    # 没有「你」时，只要场上还有「移」物件，方向键仍可推进它们。
+    auto_actors = _capture_auto(world, props, (dr, dc))
+    if not movers and not auto_actors:
         world.undo()
         return MoveResult(False)
 
     # 「移」物件只使用操作开始前记录的方向；本回合刚被推动不会立刻多走一步。
-    auto_actors = _capture_auto(world, props, (dr, dc))
-
     # 这一步真正移动过的物件，传送结算只认它们。
     trail: list[Entity] = []
     moved_any = False
