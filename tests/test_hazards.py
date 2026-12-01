@@ -271,6 +271,32 @@ def test_sink_object_cancels_defeat_object():
     assert ids_at(world, 4, 3) == []
 
 
+def test_defeat_touch_removes_you():
+    world = make_world(
+        words=DEFEAT_RULES,
+        objects=[(4, 1, "baba"), (4, 2, "fire")],
+    )
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and result.lost
+    assert ids_at(world, 4, 1) == []
+    assert ids_at(world, 4, 2) == ["fire"]
+
+
+def test_defeat_touch_only_removes_touching_you():
+    world = make_world(
+        words=DEFEAT_RULES,
+        objects=[(4, 1, "baba"), (4, 2, "fire"), (4, 4, "baba")],
+    )
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert ids_at(world, 4, 2) == ["fire"]
+    assert ids_at(world, 4, 5) == ["baba"]
+
+
 def test_weak_object_disappears_when_touched_by_you():
     words = rule(0, "人", "你") + rule(1, "石", "弱")
     world = make_world(words=words, objects=[(4, 1, "baba"), (4, 2, "rock")])
@@ -388,7 +414,7 @@ def test_game_tracks_defeat_and_reset_clears_it():
     assert game.lost and game.moves == 1
 
     assert not game.move(0, 1).moved
-    assert set(ids_at(game.world, 4, 2)) == {"fire", "baba"}
+    assert set(ids_at(game.world, 4, 2)) == {"fire"}
     assert game.moves == 1
 
     game.reset()
@@ -413,7 +439,7 @@ def test_key_handler_blocks_moves_after_loss():
 
     assert _handle_key(game, pygame.K_RIGHT, "", MOVES) is True
     assert game.moves == 1
-    assert set(ids_at(game.world, 4, 2)) == {"fire", "baba"}
+    assert set(ids_at(game.world, 4, 2)) == {"fire"}
 
     assert _handle_key(game, pygame.K_z, "z", MOVES) is True
     assert not game.lost

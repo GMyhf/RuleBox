@@ -119,13 +119,14 @@ def apply_teleports(
 def apply_contacts(
     world: World, props: dict[str, set[str]]
 ) -> list[tuple[int, int, Entity]]:
-    """接触结算：先沉，再开/关，再热/融，最后弱。返回被消灭的实体。"""
+    """接触结算：沉 → 开/关 → 热/融 → 弱 → 败；返回被消灭的实体。"""
     removed: list[tuple[int, int, Entity]] = []
     for victims in (
         _cancel_victims(world, props),
         _shut_victims(world, props),
         _melt_victims(world, props),
         _weak_victims(world, props),
+        _defeat_victims(world, props),
     ):
         for row, col, entity in victims:
             if any(current is entity for current in world.entities_at(row, col)):
@@ -150,7 +151,13 @@ def spawn_destroyed(
         if not targets:
             continue
         spawn_row, spawn_col = row, col
-        if props is not None and has_prop(entity, props, "WEAK"):
+        if props is not None and (
+            has_prop(entity, props, "WEAK")
+            or any(
+                has_prop(other, props, "DEFEAT")
+                for other in world.entities_at(row, col)
+            )
+        ):
             last = world.get_last_pos(entity)
             if last is not None:
                 spawn_row, spawn_col = last
@@ -179,19 +186,22 @@ def _cancel_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int,
     return victims
 
 
-def has_defeat_touch(world: World, props: dict[str, set[str]]) -> bool:
-    """「你」与带 DEFEAT 的物件同格且同层时判负。"""
+def _defeat_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, int, Entity]]:
+    """「你」与同层 DEFEAT 物件同格时消失；多个「你」要分别判定。"""
+    victims: list[tuple[int, int, Entity]] = []
     for row, col in _cells(world):
         cell = world.entities_at(row, col)
         for you in cell:
             if not has_prop(you, props, "YOU"):
                 continue
             if any(
-                has_prop(other, props, "DEFEAT") and same_layer(you, other, props)
+                other is not you
+                and has_prop(other, props, "DEFEAT")
+                and same_layer(you, other, props)
                 for other in cell
             ):
-                return True
-    return False
+                victims.append((row, col, you))
+    return victims
 
 
 def _shut_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, int, Entity]]:

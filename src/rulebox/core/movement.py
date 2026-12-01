@@ -14,7 +14,6 @@ from .resolve import (
     apply_contacts,
     apply_teleports,
     apply_transforms,
-    has_defeat_touch,
     has_prop,
     is_floating,
     is_obstacle,
@@ -84,9 +83,7 @@ def try_move(world: World, dr: int, dc: int) -> MoveResult:
 
     # 接触结算后统一变形；变形可能制造或消灭「你」，所以之后要重新解析再判负。
     apply_transforms(world, transforms)
-    lost = has_defeat_touch(world, props) or not you_positions(
-        world, property_map(parse_rules(world))
-    )
+    lost = not you_positions(world, property_map(parse_rules(world)))
     if not moved_any and not auto_moved:
         world.undo()
         return MoveResult(False)
@@ -117,9 +114,7 @@ def try_wait(world: World) -> MoveResult:
     destroyed = apply_contacts(world, props)
     spawn_destroyed(world, destroyed, spawns, props)
     apply_transforms(world, transforms)
-    lost = has_defeat_touch(world, props) or not you_positions(
-        world, property_map(parse_rules(world))
-    )
+    lost = not you_positions(world, property_map(parse_rules(world)))
     return MoveResult(True, lost=lost)
 
 
