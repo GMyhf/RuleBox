@@ -234,6 +234,24 @@ def test_has_spawns_on_sink_death():
 DEFEAT_RULES = rule(0, "人", "你") + rule(1, "火", "败")
 
 
+def test_pushed_box_can_pass_through_defeat_object():
+    words = (
+        rule(0, "人", "你")
+        + rule(1, "箱", "推")
+        + rule(2, "火", "败")
+    )
+    world = make_world(
+        words=words,
+        objects=[(4, 1, "baba"), (4, 2, "box"), (4, 3, "fire")],
+    )
+
+    result = try_move(world, 0, 1)
+
+    assert result.moved and not result.lost
+    assert world.get(4, 2).id == "baba"
+    assert set(ids_at(world, 4, 3)) == {"fire", "box"}
+
+
 def test_sink_object_cancels_defeat_object():
     words = (
         rule(0, "人", "你")

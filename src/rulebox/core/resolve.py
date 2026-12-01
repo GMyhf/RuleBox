@@ -73,11 +73,8 @@ def is_obstacle(
     """
     if entity.kind == "object" and ruled is not None and entity.id not in ruled:
         return False
-    if (
-        mover is not None
-        and has_prop(mover, props, "SINK")
-        and has_prop(entity, props, "DEFEAT")
-    ):
+    # 败物件不占地：可以走进去/被推进去，是否死亡交给接触结算。
+    if has_prop(entity, props, "DEFEAT"):
         return False
     if (
         is_hazard(entity, props)
