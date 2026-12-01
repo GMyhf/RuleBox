@@ -124,14 +124,30 @@ def test_multiple_stacked_open_objects_can_open_shut():
     )
     world = make_world(
         words=words,
-        objects=[(4, 1, "baba"), (4, 2, "key"), (4, 2, "key"), (4, 3, "door")],
+        objects=[(4, 1, "baba"), (4, 2, "key"), (4, 3, "door")],
     )
+    world.add(4, 2, make_object("key"))
 
     result = try_move(world, 0, 1)
 
     assert result.moved and not result.lost
     assert world.get(4, 2).id == "baba"
-    assert ids_at(world, 4, 3) == []
+    assert ids_at(world, 4, 3) == ["key"]
+
+
+def test_stacked_open_and_shut_cancel_one_pair_per_step():
+    words = rule(0, "人", "你") + rule(1, "钥", "开") + rule(2, "门", "关")
+    world = make_world(words=words, objects=[(4, 2, "baba")])
+    for object_id in ("key", "key", "door", "door"):
+        world.add(4, 2, make_object(object_id))
+
+    first = try_move(world, 0, 1)
+    assert first.moved and not first.lost
+    assert set(ids_at(world, 4, 2)) == {"key", "door"}
+
+    second = try_move(world, -1, 0)
+    assert second.moved and not second.lost
+    assert ids_at(world, 4, 2) == []
 
 
 def test_word_does_not_open_shut():

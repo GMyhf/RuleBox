@@ -198,7 +198,7 @@ def has_defeat_touch(world: World, props: dict[str, set[str]]) -> bool:
 
 
 def _shut_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, int, Entity]]:
-    """同层同格的 OPEN 与 SHUT 物件互相抵消；不同层互不影响。"""
+    """同层同格每次只让一对 OPEN/SHUT 抵消；不同层互不影响。"""
     victims: list[tuple[int, int, Entity]] = []
     seen: set[int] = set()
     for row, col in _cells(world):
@@ -209,11 +209,21 @@ def _shut_victims(world: World, props: dict[str, set[str]]) -> list[tuple[int, i
             shuts = [entity for entity in layer if has_prop(entity, props, "SHUT")]
             if not opens or not shuts:
                 continue
-            involved = opens + shuts
-            for entity in involved:
-                if id(entity) in seen:
-                    continue
-                if any(other is not entity for other in involved):
+            open_entity = next(
+                (
+                    candidate
+                    for candidate in reversed(opens)
+                    if any(other is not candidate for other in shuts)
+                ),
+                None,
+            )
+            if open_entity is None:
+                continue
+            shut_entity = next(
+                other for other in reversed(shuts) if other is not open_entity
+            )
+            for entity in (open_entity, shut_entity):
+                if id(entity) not in seen:
                     seen.add(id(entity))
                     victims.append((row, col, entity))
     return victims
