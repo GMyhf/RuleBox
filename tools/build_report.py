@@ -305,7 +305,7 @@ def build() -> None:
             if front_matter:
                 front_matter = False
             heading = line[3:].strip()
-            if heading.startswith(("4.", "9.")):
+            if heading.startswith("4."):
                 doc.add_page_break()
             doc.add_heading(heading, level=2)
             continue
