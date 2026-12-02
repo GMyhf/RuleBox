@@ -38,6 +38,7 @@
 
 - **最终标签**：`v1.0.0-final`
 - **PDF 主文档**：[docs/REPORT.pdf](docs/REPORT.pdf)
+- **关键代码附录**：PDF 附录 A（关卡解析、规则扫描、快照、自动移动、接触结算）
 - **原始 Word 文档**：[docs/REPORT.docx](docs/REPORT.docx)
 - **Markdown 原始文档**：[docs/REPORT.md](docs/REPORT.md)
 - **作者**：杨文铠 · 工学院 · 2600011137

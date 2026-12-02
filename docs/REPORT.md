@@ -362,6 +362,188 @@ py -3.10 -m venv .venv
 
 ---
 
+## 附录 A：关键代码摘录
+
+以下摘录用于展示关键实现，不是完整源码；完整源码见 GitHub tag `v1.0.0-final`。
+
+### A.1 关卡解析：每个格子独立 Entity
+
+`src/rulebox/core/level.py:174–192`
+
+```python
+def _cell_at(
+    symbol: str,
+    col: int,
+    line_no: int,
+    source: str,
+    legend: dict[str, Entity | None],
+) -> Entity | None:
+    if symbol not in legend:
+        raise LevelFormatError(
+            f"符号 {symbol!r} 没有在 legend 中定义（第 {col + 1} 列）", line_no, source
+        )
+    entity = legend[symbol]
+    if entity is None:
+        return None
+    # 每个格子必须有自己的 Entity 实例；否则同一种物件/词块会共享
+    # id(entity)，移动方向、删除和「移」的查找都会互相干扰。
+    if entity.kind == "word":
+        return make_word(entity.text)
+    return make_object(entity.id)
+```
+
+### A.2 实体栈、快照与撤销
+
+`src/rulebox/core/world.py:36–50`
+
+```python
+class World:
+    def __init__(self, level: Level):
+        self.name = level.name
+        self.width = level.width
+        self.height = level.height
+        self.cells: Grid = [
+            [[] if entity is None else [entity] for entity in row]
+            for row in level.cells
+        ]
+        for (row, col), entities in level.stacks.items():
+            self.cells[row][col].extend(entities)
+        self.move_dirs: dict[int, tuple[int, int]] = {}
+        self.last_positions: dict[int, tuple[int, int]] = {}
+        self._history: list[
+            tuple[Grid, dict[int, tuple[int, int]], dict[int, tuple[int, int]]]
+```
+
+`src/rulebox/core/world.py:117–131`
+
+```python
+    def snapshot(self) -> None:
+        """在一步操作之前调用，之后就能 undo 回来。"""
+        self._history.append(
+            (
+                [[cell[:] for cell in row] for row in self.cells],
+                dict(self.move_dirs),
+                dict(self.last_positions),
+            )
+        )
+
+    def undo(self) -> bool:
+        if not self._history:
+            return False
+        self.cells, self.move_dirs, self.last_positions = self._history.pop()
+        return True
+```
+
+### A.3 规则扫描
+
+`src/rulebox/core/rules.py:216–244`
+
+```python
+def _scan_run_spans(tokens: list[str]) -> list[tuple[int, int, Rule]]:
+    """扫描一段词块里所有合法子句；长句优先，允许子句重叠。
+
+    例如「旗 是 箱 是 开」会同时得到「旗 是 箱」和「箱 是 开」；
+    「人 旗 是 开」只取后缀「旗 是 开」；
+    「旗 是 开 关」只取前缀「旗 是 开」。
+    """
+    candidates: list[tuple[int, int, Rule]] = []
+    total = len(tokens)
+    for start in range(total):
+        for end in range(start + 3, total + 1):
+            rule = parse_sentence(tokens[start:end])
+            if rule is not None:
+                candidates.append((start, end, rule))
+
+    # 只保留不被其他合法句包含的候选，避免「人 是 你 和 推」再拆出「人 是 你」。
+    kept: list[tuple[int, int, Rule]] = []
+    for index, (start, end, rule) in enumerate(candidates):
+        contained = any(
+            other_index != index
+            and other_start <= start
+            and end <= other_end
+            and (other_start < start or end < other_end)
+            for other_index, (other_start, other_end, _other_rule) in enumerate(candidates)
+        )
+        if not contained:
+            kept.append((start, end, rule))
+    kept.sort(key=lambda item: (item[0], item[1]))
+    return kept
+```
+
+### A.4 自动移动：队首排序与同格分组
+
+`src/rulebox/core/movement.py:145–185`
+
+```python
+def _move_auto(
+    world: World,
+    actors: list[tuple[Entity, tuple[int, int]]],
+    props: dict[str, set[str]],
+    ruled: set[str],
+    trail: list[Entity],
+    *,
+    skip: list[Entity] | None = None,
+) -> bool:
+    """让「移」物件按记录方向走一步；不会触发胜利，撞边/停时反向。"""
+    moved = False
+    ordered = sorted(
+        actors,
+        key=lambda item: _auto_sort_key(world, item[0], item[1]),
+    )
+    for entity, (dr, dc) in ordered:
+        if any(candidate is entity for candidate in trail):
+            continue
+        if skip and any(candidate is entity for candidate in skip):
+            continue
+        locations = world.find(lambda candidate: candidate is entity)
+        if len(locations) != 1:
+            continue
+        row, col = locations[0][0], locations[0][1]
+        if not any(candidate is entity for candidate in world.entities_at(row, col)):
+            continue
+        group = [
+            other
+            for other, (other_dr, other_dc) in ordered
+            if (other_dr, other_dc) == (dr, dc)
+            and not any(candidate is other for candidate in trail)
+            and not (skip and any(candidate is other for candidate in skip))
+            and (other_locations := world.find(lambda candidate: candidate is other))
+            and len(other_locations) == 1
+            and other_locations[0][0] == row
+            and other_locations[0][1] == col
+        ]
+        if len(group) > 1:
+            if _push_group(world, group, dr, dc, props, ruled, trail):
+                moved = True
+            continue
+```
+
+### A.5 接触结算
+
+`src/rulebox/core/resolve.py:119–135`
+
+```python
+def apply_contacts(
+    world: World, props: dict[str, set[str]]
+) -> list[tuple[int, int, Entity]]:
+    """接触结算：沉 → 开/关 → 热/融 → 弱 → 败；返回被消灭的实体。"""
+    removed: list[tuple[int, int, Entity]] = []
+    for victims in (
+        _cancel_victims(world, props),
+        _shut_victims(world, props),
+        _melt_victims(world, props),
+        _weak_victims(world, props),
+        _defeat_victims(world, props),
+    ):
+        for row, col, entity in victims:
+            if any(current is entity for current in world.entities_at(row, col)):
+                world.remove(row, col, entity)
+                removed.append((row, col, entity))
+    return removed
+```
+
+---
+
 ## 作者的话
 
 《Baba Is You》是我初中时看主播游玩的一款解密游戏，给阅历尚浅的我带来了巨大的震撼，第一次知道原来推箱子这么一个简单的游戏也可以在这个基础上拓展出如此神奇的世界，属于是解谜游戏的初步启蒙了（）。
