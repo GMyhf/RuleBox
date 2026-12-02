@@ -43,6 +43,7 @@
 - **Markdown 原始文档**：[docs/REPORT.md](docs/REPORT.md)
 - **作者**：杨文铠 · 工学院 · 2600011137
 - **Windows 包**：`dist/RuleBox-Windows.zip`（构建产物，不提交仓库）
+- **离线备案包**：`dist/RuleBox-课程提交备案.zip`（含 PDF、DOCX、Windows 包和提交说明；GitHub 无法访问时使用）
 - **AI 协作记录**：[docs/ai-log.md](docs/ai-log.md)
 - **AI 对话证据**：[docs/ai-evidence/](docs/ai-evidence/)（已插入报告 6.1 节）
 

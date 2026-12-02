@@ -359,6 +359,7 @@ py -3.10 -m venv .venv
 - 最终 commit / tag：v1.0.0-final
 - PDF 对应原始文档：`docs/REPORT.md`
 - 项目截图：`docs/preview_main_6_2.png`、`docs/editor.png`、`docs/official.png`
+- 离线备案：若无法访问 GitHub，可使用随 Canvas 附上的 `RuleBox-Windows.zip`；解压后双击 `RuleBox.exe` 即可运行，无需 Python。
 
 ---
 
