@@ -5,6 +5,7 @@
 这是给下一个 AI 会话的压缩交接；细节仍以仓库和 `docs/MECHANICS.md` 为准。
 
 - **当前基线**：`237 passed`；28 个官方关卡；16 种物件、11 个带动画（水 4 帧/岩浆 3 帧）、调色板 53 项、主角 64×64（作者提供的铁甲战士三视角）；最新提交以 `git log` 为准。
+- **最终提交**：tag `v1.0.0-final`；PDF/DOCX 在 `docs/REPORT.pdf` / `docs/REPORT.docx`。
 - **先跑**：
   ```powershell
   .\.venv\Scripts\python.exe -m pytest -q

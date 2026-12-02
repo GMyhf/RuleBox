@@ -26,6 +26,16 @@
 - 原计划见 [`docs/plan.md`](docs/plan.md)，行动清单见 [`docs/checklist.md`](docs/checklist.md)
 - 当前基线：237 条测试全过，教程 10 关 + 第一章 1-1 / 1-2 + 第二章 2-1 / 2-2 / 2-3 / 2-4 + 第三章 3-1 / 3-2 / 3-3 + 第四章 4-1 / 4-2 / 4-3 + 第五章 5-1 / 5-2 / 5-3 / 5-4 + 第六章 6-1 / 6-2 可玩，关卡编辑器可用
 
+## 课程提交材料
+
+- **最终标签**：`v1.0.0-final`
+- **PDF 主文档**：[docs/REPORT.pdf](docs/REPORT.pdf)
+- **原始 Word 文档**：[docs/REPORT.docx](docs/REPORT.docx)
+- **Markdown 原始文档**：[docs/REPORT.md](docs/REPORT.md)
+- **作者**：杨文铠 · 工学院 · 2600011137
+- **Windows 包**：`dist/RuleBox-Windows.zip`（构建产物，不提交仓库）
+- **AI 协作记录**：[docs/ai-log.md](docs/ai-log.md)
+
 ## 环境
 
 - Python 3.10+

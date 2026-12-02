@@ -1,13 +1,13 @@
 # RuleBox（规则盒子）项目报告
 
 > 计算概论 B · 大作业  
-> 姓名：【姓名】  
-> 院系：【院系】  
-> 学号：【学号】  
+> 姓名：杨文铠  
+> 院系：工学院  
+> 学号：2600011137  
 > 项目名称：RuleBox（规则盒子）  
 > GitHub：https://github.com/Ultra-Y/RuleBox  
-> 最终提交版本：【最终 commit / tag，提交前填写】  
-> 日期：2026-11-30
+> 最终提交版本：v1.0.0-final  
+> 日期：2026-12-02
 
 ---
 
@@ -24,7 +24,7 @@ RuleBox 是一款中文词块推箱解谜游戏。玩家操控「人」，推动
 - Windows 免安装包 `dist/RuleBox-Windows.zip`；
 - 16 种物件、词块与规则编辑器、分享码、撤销/重做、关卡试玩。
 
-![5-3 关卡](preview_main_5_3.png)
+![6-2 关卡](preview_main_6_2.png)
 
 ---
 
@@ -244,7 +244,7 @@ src/rulebox/
 
 ### 5.3 人工验证
 
-- 25 个官方关卡逐关加载、截图检查；
+- 28 个官方关卡逐关加载、截图检查；
 - 编辑器保存、打开、试玩、分享码导入导出；
 - Windows 包解压启动；
 - 菜单、分类页、选关页截图与关卡数量一致。
@@ -264,13 +264,11 @@ src/rulebox/
 - **代表性协作记录**：`docs/ai-log.md`，按“要求 → AI 产出 → 我的判断 → 验证”记录。
 - **外部资源**：Pygame 2.6.1；《Baba Is You》仅作为机制灵感，未复用代码、关卡或美术；像素素材由项目内生成脚本/素材流程制作。
 
-> 提交前请按本人实际情况核对并修改上述声明，尤其是“本人完成”和工具清单。
-
 ---
 
 ## 7. 已知局限与改进
 
-- 第 10 关和主线 1-1…5-3 暂无自动解法回放（04–09 有）；
+- 第 10 关和主线 1-1…6-2 暂无自动解法回放（04–09 有）；
 - 没有提示系统；
 - 没有 `validate.py` 自动检查“关卡是否可解”；
 - 没有最佳步数和更完整的存档扩展；
@@ -278,7 +276,7 @@ src/rulebox/
 - 传送落点暂未重新检查 `STOP`/`SHUT` 等占用；
 - 发布包需在 Windows 上用 PyInstaller 构建，GitHub 推送网络可能不稳定。
 
-后续计划：补 5-4 及后续章节、提示系统、关卡校验器、最佳步数。
+后续计划：补 6-3 及后续章节、提示系统、关卡校验器、最佳步数。
 
 ---
 
@@ -305,6 +303,6 @@ py -3.10 -m venv .venv
 ## 9. 提交信息
 
 - GitHub：https://github.com/Ultra-Y/RuleBox
-- 最终 commit / tag：【提交前填写】
+- 最终 commit / tag：v1.0.0-final
 - PDF 对应原始文档：`docs/REPORT.md`
-- 项目截图：`docs/preview_main_5_3.png`、`docs/editor.png`、`docs/official.png`
+- 项目截图：`docs/preview_main_6_2.png`、`docs/editor.png`、`docs/official.png`
