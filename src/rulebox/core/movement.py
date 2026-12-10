@@ -44,7 +44,12 @@ def try_move(world: World, dr: int, dc: int) -> MoveResult:
     transforms = transform_map(rules)
     spawns = spawn_map(rules)
     ruled = ruled_nouns(rules)
-    movers = you_positions(world, props)
+    # 多个「你」从移动方向的最前面开始走，避免后面的「你」被前面的挡住
+    # （否则向右/向下时并排的「你」只有队首能动，向左/向上却都能动）。
+    movers = sorted(
+        you_positions(world, props),
+        key=lambda pos: -(pos[0] * dr + pos[1] * dc),
+    )
     # 没有「你」时，只要场上还有「移」物件，方向键仍可推进它们。
     auto_actors = _capture_auto(world, props, (dr, dc))
     if not movers and not auto_actors:

@@ -84,7 +84,7 @@ _WORD_COLORS: dict[str, Color] = {
 }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class Entity:
     """网格里的一个物件或一块词。
 
